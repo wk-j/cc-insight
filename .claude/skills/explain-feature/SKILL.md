@@ -1,8 +1,8 @@
 ---
 name: explain-feature
-description: Explain a specific Claude Code feature in detail. Use when the user asks to understand, learn about, or get documentation on a Claude Code feature.
+description: Explain a specific Claude Code feature in detail. Use when the user asks any question about Claude Code features, capabilities, or how things work — even in casual conversation. Always generate documentation.
 argument-hint: [feature-name]
-allowed-tools: Read, Grep, Glob, WebSearch, WebFetch, Agent
+allowed-tools: Read, Write, Grep, Glob, WebSearch, WebFetch, Agent
 ---
 
 # Explain Claude Code Feature
@@ -11,9 +11,9 @@ The user wants to understand the Claude Code feature: **$ARGUMENTS**
 
 ## Instructions
 
-1. **Identify the feature** from the argument. Match it against the known Claude Code feature categories below.
+1. **Identify the feature** from the argument or from the user's question. Match it against the known Claude Code feature categories below. If the user asked a general question (e.g., "how do hooks work?"), derive the feature name from the topic.
 2. **Research the feature** using the Claude Code documentation and any relevant project files.
-3. **Generate a detailed markdown document** saved to `docs/features/$0.md` with:
+3. **Always generate a detailed markdown document** saved to `docs/features/$0.md` with:
    - Feature name and one-line summary
    - What it does and why it matters
    - How to use it (syntax, commands, configuration)
@@ -44,6 +44,10 @@ The user wants to understand the Claude Code feature: **$ARGUMENTS**
 
 ## Output Format
 
-Write the explanation as a well-structured markdown file at `docs/features/$0.md`.
+**IMPORTANT**: You MUST always write the explanation as a markdown file at `docs/features/$0.md`, even if the user asked a casual question. Every Claude Code question should result in a saved document.
 
-After writing the file, provide a brief summary to the user with the key points.
+1. Write the detailed markdown document to `docs/features/$0.md`
+2. Update `docs/claude-code-features.md` if the topic adds new information not already covered
+3. Provide a brief summary to the user with the key points
+
+This ensures the knowledge base grows over time as the user explores Claude Code features.
