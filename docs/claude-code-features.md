@@ -18,6 +18,7 @@ A comprehensive guide to Claude Code's features and capabilities.
 - [Slash Commands](#slash-commands)
 - [Models](#models)
 - [Multiple Sessions](#multiple-sessions)
+- [Session Management](#session-management)
 
 ---
 
@@ -438,3 +439,34 @@ You can run multiple Claude Code sessions in the same project simultaneously. Ea
 - **Never resume the same session in two terminals** — use `--fork-session`
 - **Worktrees are the safest** pattern for parallel development
 - See [detailed guide](features/multiple-sessions.md) for full documentation
+
+---
+
+## Session Management
+
+Every Claude Code conversation runs inside a session identified by a UUID. Sessions can be named, resumed, and forked.
+
+### Key Commands
+
+| Command | Purpose |
+|---------|---------|
+| `claude -n "name"` | Start a named session |
+| `claude --continue` / `-c` | Resume most recent session |
+| `claude --resume` / `-r` | Open session picker or resume by name |
+| `claude --session-id <uuid>` | Resume by exact UUID |
+| `claude --fork-session` | Fork from existing session (use with `--continue`) |
+| `/rename name` | Rename current session |
+| `/resume` | Open session picker from within a session |
+
+### Session Detection
+
+- **No `CLAUDE_SESSION_ID` env var** is exposed during interactive sessions
+- Skills can use `${CLAUDE_SESSION_ID}` substitution in SKILL.md content
+- Session data stored at `~/.claude/projects/{project-hash}/{uuid}.jsonl`
+- The `/resume` picker shows names, timestamps, message counts, and branches
+
+### Session Picker Controls
+
+`↑`/`↓` navigate, `Enter` select, `P` preview, `R` rename, `/` search, `A` toggle all projects, `B` filter by branch
+
+See [detailed guide](features/session.md) for full documentation
