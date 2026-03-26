@@ -17,6 +17,7 @@ A comprehensive guide to Claude Code's features and capabilities.
 - [IDE Integrations](#ide-integrations)
 - [Slash Commands](#slash-commands)
 - [Models](#models)
+- [Multiple Sessions](#multiple-sessions)
 
 ---
 
@@ -405,3 +406,35 @@ Claude Code deeply integrates with Git:
 - `medium` — balanced
 - `high` — thorough
 - `max` — exhaustive analysis
+
+---
+
+## Multiple Sessions
+
+You can run multiple Claude Code sessions in the same project simultaneously. Each session is independent with its own context window, but shares the filesystem, git state, and project settings.
+
+### Approaches
+
+| Approach | Isolation Level | Best For |
+|----------|----------------|----------|
+| **Multiple terminals** | None (shared files) | Quick, low-risk tasks |
+| **Git worktrees** (`--worktree`) | Full (separate file tree + branch) | Parallel feature development |
+| **Subagents** (Agent tool) | Context only (shared files) | Related parallel tasks in one session |
+| **Agent teams** (experimental) | Context only (shared files) | Coordinated multi-agent work |
+| **Headless** (`-p`) | Context only (shared files) | One-shot non-interactive tasks |
+
+### Key CLI Flags
+
+- `--worktree <name>` / `-w` — create isolated git worktree
+- `--continue` — resume most recent session
+- `--resume <name>` — resume named session
+- `--fork-session` — fork from existing session (avoids interleaving)
+- `-n <name>` — name a session for later resumption
+- `-p` / `--print` — headless mode
+
+### Important Notes
+
+- **No file locking**: concurrent sessions editing the same file = last write wins
+- **Never resume the same session in two terminals** — use `--fork-session`
+- **Worktrees are the safest** pattern for parallel development
+- See [detailed guide](features/multiple-sessions.md) for full documentation
