@@ -13,7 +13,7 @@ The user wants to understand the Claude Code feature: **$ARGUMENTS**
 
 1. **Identify the feature** from the argument or from the user's question. Match it against the known Claude Code feature categories below. If the user asked a general question (e.g., "how do hooks work?"), derive the feature name from the topic.
 2. **Research the feature** using the Claude Code documentation and any relevant project files.
-3. **Always generate a detailed markdown document** saved to `docs/features/$0.md` with:
+3. **Always generate a detailed markdown document** saved to `docs/features/<index>-$0.md` (see Output Format for index numbering) with:
    - Feature name and one-line summary
    - What it does and why it matters
    - How to use it (syntax, commands, configuration)
@@ -44,10 +44,21 @@ The user wants to understand the Claude Code feature: **$ARGUMENTS**
 
 ## Output Format
 
-**IMPORTANT**: You MUST always write the explanation as a markdown file at `docs/features/$0.md`, even if the user asked a casual question. Every Claude Code question should result in a saved document.
+**IMPORTANT**: You MUST always write the explanation as a markdown file in `docs/features/`, even if the user asked a casual question. Every Claude Code question should result in a saved document.
 
-1. Write the detailed markdown document to `docs/features/$0.md`
-2. Update `docs/claude-code-features.md` if the topic adds new information not already covered
-3. Provide a brief summary to the user with the key points
+### File Naming
 
-This ensures the knowledge base grows over time as the user explores Claude Code features.
+Documents are numbered to track creation order. Before writing:
+
+1. Use `Glob("docs/features/*.md")` to list existing files.
+2. Find the highest existing index prefix (e.g., if `10-auto-dream.md` exists, next index is `11`).
+3. Name the new file `<index>-$0.md` (zero-padded to 2 digits, e.g., `11-hooks.md`).
+
+### Steps
+
+1. Determine the next index as described above.
+2. Write the detailed markdown document to `docs/features/<index>-$0.md`.
+3. Update `docs/claude-code-features.md` if the topic adds new information not already covered.
+4. Provide a brief summary to the user with the key points.
+
+This ensures the knowledge base grows in order and is easy to navigate.

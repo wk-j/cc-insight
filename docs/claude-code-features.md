@@ -179,11 +179,16 @@ In `settings.json` or `.claude/settings.json`:
 
 ## Memory System
 
-Claude Code has a persistent, file-based memory system for cross-conversation context.
+Claude Code has two complementary memory mechanisms that persist across conversations. See [Memory System deep-dive](features/memory.md) for full details.
 
-### Memory Location
+### Auto Memory
 
-`~/.claude/projects/<project-path>/memory/`
+Claude autonomously writes and recalls learned patterns, preferences, and context.
+
+- **Location:** `~/.claude/projects/<project-path>/memory/`
+- **Index:** `MEMORY.md` — loaded every session (first 200 lines / 25KB)
+- **Machine-local:** not synced to cloud or other machines
+- **Toggle:** `/memory` slash command, or `autoMemoryEnabled: false` in settings
 
 ### Memory Types
 
@@ -204,11 +209,23 @@ type: user | feedback | project | reference
 ---
 
 Memory content here.
+**Why:** reason
+**How to apply:** when this kicks in
 ```
 
 ### MEMORY.md
 
-An index file (`MEMORY.md`) lists all memories with one-line summaries. It's always loaded into context.
+An index file listing all memory files with one-line summaries. Always loaded at session start. Keep under 200 lines.
+
+### CLAUDE.md
+
+Human-authored instruction files loaded at every session. Hierarchy (most specific wins):
+
+- `~/.claude/CLAUDE.md` — user-level, all projects
+- `./CLAUDE.md` or `./.claude/CLAUDE.md` — project-level, shared via source control
+- `./.claude/rules/` — topic-specific rule files
+
+Use `/init` to generate an initial CLAUDE.md. Use `/memory` to view all active instruction files.
 
 ---
 

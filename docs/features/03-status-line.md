@@ -170,12 +170,78 @@ printf "Cost: \$%.4f" "$COST"
 
 ---
 
+## Animation
+
+**Yes, you can animate the status line.** Since the command re-executes on every event (API response, user input, mode change), you can maintain state between invocations to cycle through animation frames.
+
+### How It Works
+
+- Updates are **event-driven**, not timer-based — the command runs whenever Claude acts or the user types
+- Updates are **debounced at 300ms** — rapid changes batch together
+- If a new update triggers while the script is still running, the in-flight execution is **cancelled**
+- The status line **hides** during autocomplete, help menu, and permission prompts
+
+### Spinner Example
+
+```bash
+#!/bin/bash
+input=$(cat)
+
+# Maintain frame state in a file
+STATE_FILE="/tmp/claude-statusline-frame"
+FRAME=$(cat "$STATE_FILE" 2>/dev/null || echo "0")
+FRAME=$(( (FRAME + 1) % 4 ))
+echo "$FRAME" > "$STATE_FILE"
+
+# Cycle through spinner frames
+FRAMES=("⠋" "⠙" "⠹" "⠸")
+SPINNER="${FRAMES[$FRAME]}"
+
+MODEL=$(echo "$input" | jq -r '.model.display_name // "?"')
+PCT=$(echo "$input" | jq -r '.context_window.used_percentage // 0' | cut -d. -f1)
+echo "$SPINNER [$MODEL] $PCT% context"
+```
+
+### Cycling Status Messages
+
+```bash
+#!/bin/bash
+input=$(cat)
+
+STATE_FILE="/tmp/claude-statusline-cycle"
+CYCLE=$(cat "$STATE_FILE" 2>/dev/null || echo "0")
+CYCLE=$(( (CYCLE + 1) % 3 ))
+echo "$CYCLE" > "$STATE_FILE"
+
+MODEL=$(echo "$input" | jq -r '.model.display_name // "?"')
+PCT=$(echo "$input" | jq -r '.context_window.used_percentage // 0' | cut -d. -f1)
+COST=$(echo "$input" | jq -r '.cost.total_cost_usd // 0')
+
+case $CYCLE in
+    0) echo "[$MODEL] Context: $PCT%" ;;
+    1) printf "[$MODEL] Cost: \$%.4f\n" "$COST" ;;
+    2) echo "[$MODEL] $(date +%H:%M:%S)" ;;
+esac
+```
+
+### Limitations
+
+- **Not true real-time animation** — only updates on Claude events, not on a timer
+- **No continuous spinner** during idle periods — the command won't re-execute until the next event
+- **Keep scripts fast** — slow scripts get cancelled if a new update arrives within 300ms
+- Animation is most visible during active conversations when events fire frequently
+
+---
+
 ## Tips
 
 - **Test with mock input**: `echo '{"model":{"display_name":"Opus"},"context_window":{"used_percentage":25}}' | ./statusline.sh`
 - **Keep output short** — the bar has limited width
 - **Cache slow operations** — the script runs frequently; expensive commands like `git status` can cause lag
 - **Handle nulls** — use `// 0` in jq for fallback defaults; `current_usage` is null before the first API call
+- **ANSI colors supported** — use `\033[32m` etc. for colored output
+- **OSC 8 hyperlinks** — clickable links work in iTerm2, Kitty, WezTerm (not Terminal.app)
+- **Emoji supported** — feel free to use emoji in output
 
 ---
 
