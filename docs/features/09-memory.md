@@ -1,5 +1,8 @@
 # Memory System
 
+**Version:** 1.1
+**Date:** 2026-03-28
+**Updated:** 2026-03-28
 **One-line summary:** Claude Code's persistent, file-based memory system that retains context across conversations.
 
 ---
@@ -134,6 +137,97 @@ Rules files are loaded via `/memory` and support symlinks for sharing across pro
 
 ---
 
+## Practical Use Cases
+
+### Use Case 1: Teaching Claude Your Toolchain Preferences
+
+**Scenario:** You always use `pnpm` instead of `npm`, but Claude keeps suggesting `npm install`.
+
+**What you do:**
+Tell Claude: "Always use pnpm, not npm — we don't use npm in this project."
+
+**What happens:**
+Claude saves a feedback memory automatically:
+```markdown
+---
+name: feedback-package-manager
+description: Use pnpm not npm for package management
+type: feedback
+---
+Always use pnpm, not npm.
+**Why:** Project convention — npm is not used.
+**How to apply:** Any time package installation or script running is needed.
+```
+
+In every future session, Claude reaches for `pnpm` without being reminded.
+
+---
+
+### Use Case 2: Onboarding Claude to Your Project's External Systems
+
+**Scenario:** Your team tracks bugs in a Linear project called "INFRA" and monitors uptime via a Grafana board. You want Claude to know where to look.
+
+**What you do:**
+Tell Claude: "Infrastructure bugs are tracked in Linear project INFRA. The latency dashboard is at grafana.internal/d/api-latency."
+
+**What happens:**
+Claude saves two reference memories:
+```markdown
+---
+name: reference-linear-infra
+description: Infrastructure bugs tracked in Linear project INFRA
+type: reference
+---
+Infrastructure bugs are tracked in Linear project "INFRA".
+```
+```markdown
+---
+name: reference-grafana-latency
+description: Latency dashboard at grafana.internal/d/api-latency
+type: reference
+---
+Oncall latency dashboard: grafana.internal/d/api-latency
+**How to apply:** Check when editing request-path code.
+```
+
+Now when you say "check if this change would affect latency," Claude knows where to look.
+
+---
+
+### Use Case 3: Enforcing Team Standards via CLAUDE.md
+
+**Scenario:** Your team requires all PRs to have tests, use a specific commit message format, and never push directly to `main`.
+
+**What you do:**
+Create `.claude/CLAUDE.md` in the repo:
+```markdown
+## Git Workflow
+- Never push directly to `main` — always create a PR
+- Commit messages must follow: `type(scope): description` (e.g., `fix(auth): handle expired tokens`)
+- Every code change must include a corresponding test
+
+## Testing
+- Run `pnpm test` before marking any task complete
+- Integration tests use a real database — do not mock it
+```
+
+**What happens:**
+Every session in this repo — for every team member — Claude follows these rules automatically. No per-session setup needed.
+
+---
+
+### Use Case 4: Auditing Active Instructions with `/memory`
+
+**Scenario:** Claude is behaving unexpectedly and you want to see what instructions it's operating under.
+
+**What you do:**
+Type `/memory` in the session.
+
+**What happens:**
+A list appears showing every CLAUDE.md and rules file currently loaded — from organization level down to project subdirectory — plus the auto memory folder path. You can click any file to open and edit it, or toggle auto memory on/off.
+
+---
+
 ## Practical Tips
 
 - Keep `MEMORY.md` under 200 lines — content beyond that won't load.
@@ -147,8 +241,18 @@ Rules files are loaded via `/memory` and support symlinks for sharing across pro
 
 ## Related Features
 
-- [Auto Dream](auto-dream.md) — automatic memory consolidation between sessions (`/dream`)
+- [Auto Dream](10-auto-dream.md) — automatic memory consolidation between sessions (`/dream`)
 - [Settings](settings.md) — `autoMemoryEnabled`, `autoMemoryDirectory` config options
 - [Slash Commands](slash-commands.md) — `/memory`, `/init`, `/compact`, `/dream`
 - [Hooks](hooks.md) — `InstructionsLoaded` hook to observe which files load at startup
 - [Context](context.md) — How memory files interact with the context window
+
+---
+
+## Sources
+
+- [Claude Code Memory Docs](https://code.claude.com/docs/en/memory) — official memory system documentation
+- [Stop Repeating Yourself: Give Claude Code a Memory](https://www.producttalk.org/give-claude-code-a-memory/) — practical usage guide
+- [Claude Code Memory — Teaching Claude Your Project's DNA](https://medium.com/@luongnv89/claude-code-memory-teaching-claude-your-projects-dna-45c4beca6121) — deep-dive on CLAUDE.md patterns
+- [The CLAUDE.md Memory System](https://institute.sfeir.com/en/claude-code/claude-code-memory-system-claude-md/faq/) — SFEIR Institute FAQ
+- [Claude Code Project Memory: .claude Files Explained](https://markaicode.com/claude-code-project-memory-claude-files-explained/) — file hierarchy and loading behavior
